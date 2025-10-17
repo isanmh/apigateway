@@ -1,0 +1,67 @@
+## API GATEWAY
+## Dependencies :
+- Spring Gateway
+
+## buat routes untuk booking service 
+tanpa circuit breaker
+## buat routes untuk inventory service
+
+## Jalankan API Gateway (tanpa security config dulu)
+- http://localhost:8090/api/v1/booking
+- http://localhost:8090/api/v1/inventory/venue/{venueId}
+- http://localhost:8090/api/v1/inventory/event/{eventId}
+
+## Check di Postman
+
+## Security menggunakan OAuth2 Keycloak
+- tambahkan di docker- compose.yaml pada inventory service config :
+# keycloak-db
+# keycloak
+
+- jalankan ulang docker compose
+http://localhost:8091
+user : admin
+pass : admin
+
+# login ke admin console
+buat realm baru : ticketing-security-realm
+
+- Tambahkan dependencies spring security dan oauth2 resource server di pom.xml
+## oauth2 dependencies :
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+    </dependency>
+
+## buat SecurityConfig.java di package config
+
+## tambahkan di application.properties config  keycloak & jwt
+"jwks_uri": "http://localhost:8091/realms/ticketing-security-realm/protocol/openid-connect/certs" -> yang dibuat
+keycloak.auth.jwk-set-uri= http://localhost:8091/realms/ticketing-security-realm/protocol/openid-connect/certs
+
+"issuer": "http://localhost:8091/realms/ticketing-security-realm",
+spring.security.oauth2.resourceserver.jwt,issuer-uri=http://localhost:8091/realms/ticketing-security-realm
+
+# test di postman dengan menambahkan token oauth2 
+
+## circuit breaker : Resilience4j
+adalah library yang digunakan untuk mengimplementasikan pola Circuit Breaker dalam aplikasi Java.
+
+- tambahkan dependencies di pom.xml
+    <dependency>
+        <groupId>org.springframework.cloud</groupId>
+        <artifactId>spring-cloud-starter-circuitbreaker-resilience4j</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+
+- tambahkan di application.properties
+- tambahkan filter chain di BookingServiceRoutes.java
+
+## untuk test circuit breaker :
+run inventory service nya saja
+jangan jalankan booking service
+run api gateway
+lalu test di postman
